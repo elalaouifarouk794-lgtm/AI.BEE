@@ -24,6 +24,7 @@ const els = {
 let conversations = loadConversations();
 let activeId = localStorage.getItem(ACTIVE_KEY) || "";
 let streaming = false;
+let controller = null;
 let current = null; // { msg, el, contentEl, toolsEl }
 
 /* ------------------------------------------------------------------ storage */
@@ -190,6 +191,10 @@ function buildMessageEl(msg) {
     return wrap;
   }
 
+  const avatar = document.createElement("div");
+  avatar.className = "avatar assistant";
+  avatar.textContent = "N";
+
   const bubble = document.createElement("div");
   bubble.className = "bubble assistant-bubble";
 
@@ -202,7 +207,7 @@ function buildMessageEl(msg) {
   for (const evt of msg.tools || []) tools.appendChild(buildToolEl(evt));
 
   bubble.append(content, tools);
-  wrap.appendChild(bubble);
+  wrap.append(avatar, bubble);
   return wrap;
 }
 
@@ -237,7 +242,8 @@ function autosize() {
 
 function setStreaming(on) {
   streaming = on;
-  els.send.disabled = on;
+  els.send.textContent = on ? "Stop" : "Send";
+  els.send.classList.toggle("stop", on);
   els.input.readOnly = on;
   document.body.classList.toggle("streaming", on);
   if (!on) els.toolStatus.hidden = true;
@@ -313,11 +319,12 @@ function handleEvent(event, data) {
   }
 }
 
-async function streamChat(messages, model) {
+async function streamChat(messages, model, signal) {
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ messages, model }),
+    signal,
   });
 
   if (!response.ok || !response.body) {
@@ -366,7 +373,10 @@ async function streamChat(messages, model) {
 /* ------------------------------------------------------------------ actions */
 
 async function send() {
-  if (streaming) return;
+  if (streaming) {
+    if (controller) controller.abort();
+    return;
+  }
   const text = els.input.value.trim();
   if (!text) return;
 
@@ -383,13 +393,21 @@ async function send() {
 
   const history = conv.messages.map((m) => ({ role: m.role, content: m.content }));
 
+  controller = new AbortController();
   setStreaming(true);
   startAssistantMessage();
 
   try {
-    await streamChat(history, els.modelSelect.value);
+    await streamChat(history, els.modelSelect.value, controller.signal);
   } catch (err) {
-    if (current) {
+    if (err && err.name === "AbortError") {
+      if (current) {
+        current.msg.content += "\n\n_Stopped._";
+        current.contentEl.innerHTML = renderMarkdown(current.msg.content);
+        current.el.classList.remove("streaming");
+        current = null;
+      }
+    } else if (current) {
       current.msg.content += `\n\n⚠️ ${err.message}`;
       current.contentEl.innerHTML = renderMarkdown(current.msg.content);
       current.el.classList.remove("streaming");
@@ -397,6 +415,8 @@ async function send() {
     }
     setStreaming(false);
     touchActive();
+  } finally {
+    controller = null;
   }
   persist();
 }
@@ -501,7 +521,11 @@ function renderMarkdown(source) {
         i += 1;
       }
       i += 1; // closing fence
-      out.push(`<pre><code class="language-${escapeHtml(language)}">${escapeHtml(code.join("\n"))}</code></pre>`);
+      out.push(
+        `<pre><button class="copy-btn" type="button">Copy</button><code class="language-${escapeHtml(
+          language,
+        )}">${escapeHtml(code.join("\n"))}</code></pre>`,
+      );
       continue;
     }
 
@@ -516,7 +540,31 @@ function renderMarkdown(source) {
       i += 1;
     }
 
-    if (block.every((l) => /^\s*[-*]\s+/.test(l))) {
+    const isTable =
+      block.length >= 2 &&
+      block.slice(0, 2).every((l) => /^\s*\|.*\|\s*$/.test(l)) &&
+      /^\s*\|?[\s:|-]+\|?\s*$/.test(block[1]);
+
+    if (isTable) {
+      const cells = (line) =>
+        line
+          .trim()
+          .replace(/^\|/, "")
+          .replace(/\|$/, "")
+          .split("|")
+          .map((c) => c.trim());
+      const header = cells(block[0]);
+      const rows = block.slice(2).map(cells);
+      out.push(
+        "<table><thead><tr>" +
+          header.map((c) => `<th>${inlineMarkdown(c)}</th>`).join("") +
+          "</tr></thead><tbody>" +
+          rows
+            .map((r) => "<tr>" + r.map((c) => `<td>${inlineMarkdown(c)}</td>`).join("") + "</tr>")
+            .join("") +
+          "</tbody></table>",
+      );
+    } else if (block.every((l) => /^\s*[-*]\s+/.test(l))) {
       out.push(
         `<ul>${block.map((l) => `<li>${inlineMarkdown(l.replace(/^\s*[-*]\s+/, ""))}</li>`).join("")}</ul>`,
       );
@@ -530,7 +578,7 @@ function renderMarkdown(source) {
       const match = block[0].match(/^(#{1,6})\s+(.*)$/);
       out.push(`<h${match[1].length}>${inlineMarkdown(match[2])}</h${match[1].length}>`);
     } else {
-      out.push(`<p>${inlineMarkdown(block.join("\n").replace(/\n/g, "<br>"))}</p>`);
+      out.push(`<p>${block.map((l) => inlineMarkdown(l)).join("<br>")}</p>`);
     }
   }
 
@@ -594,6 +642,20 @@ function bindEvents() {
   });
 
   els.newChat.addEventListener("click", newChat);
+
+  els.messages.addEventListener("click", (event) => {
+    const button = event.target.closest(".copy-btn");
+    if (!button) return;
+    const code = button.parentElement.querySelector("code");
+    if (!code) return;
+    navigator.clipboard.writeText(code.textContent).then(
+      () => {
+        button.textContent = "Copied";
+        setTimeout(() => (button.textContent = "Copy"), 1200);
+      },
+      () => {},
+    );
+  });
 
   els.modelSelect.addEventListener("change", () => {
     localStorage.setItem(MODEL_KEY, els.modelSelect.value);

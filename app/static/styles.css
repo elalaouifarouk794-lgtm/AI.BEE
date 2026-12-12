@@ -318,6 +318,30 @@ textarea {
   display: flex;
 }
 
+.message.assistant {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.avatar {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 2px;
+  user-select: none;
+}
+
+.avatar.assistant {
+  background: linear-gradient(135deg, rgba(124, 108, 255, 0.95), rgba(34, 211, 238, 0.8));
+  color: #0a0c11;
+  box-shadow: 0 6px 18px rgba(124, 108, 255, 0.28);
+}
+
 .message.user {
   justify-content: flex-end;
 }
@@ -407,11 +431,12 @@ textarea {
 
 .content pre {
   margin: 0.8em 0;
-  padding: 12px 14px;
+  padding: 30px 14px 12px;
   overflow-x: auto;
   background: #0c0f16;
   border: 1px solid var(--border);
   border-radius: 12px;
+  position: relative;
 }
 
 .content pre code {
@@ -420,6 +445,44 @@ textarea {
   padding: 0;
   font-size: 12.5px;
   line-height: 1.5;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  border-radius: 7px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.9em 0;
+  font-size: 0.92em;
+}
+
+.content th,
+.content td {
+  border: 1px solid var(--border);
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.content th {
+  background: rgba(255, 255, 255, 0.05);
+  font-weight: 600;
 }
 
 .content hr {
@@ -517,19 +580,20 @@ textarea {
 }
 
 .suggestions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  text-align: left;
 }
 
 .suggestion {
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.035);
   color: #cfd4e4;
-  border-radius: 999px;
-  padding: 8px 13px;
+  border-radius: 14px;
+  padding: 12px 14px;
   font-size: 12.5px;
+  line-height: 1.4;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, transform 0.15s;
 }
@@ -609,6 +673,11 @@ textarea {
 .composer button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.composer button.stop {
+  background: linear-gradient(135deg, #ffb86b, #ff6b81);
+  color: #1a0d0d;
 }
 
 .composer-hint {
@@ -725,5 +794,13 @@ textarea {
 
   .composer-area {
     padding: 6px 12px 12px;
+  }
+
+  .composer-hint {
+    padding: 0 6px;
+  }
+
+  .suggestions {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

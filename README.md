@@ -4,7 +4,8 @@ An unofficial, Gemini-style AI assistant that runs in your browser. It chats wit
 a Groq-hosted model and can actively help: search the web, read pages, run Python,
 do arithmetic, and read/write files inside a workspace you choose.
 
-- Streaming responses in a clean chat UI
+- Streaming answers with a Stop button
+- Markdown rendering, including tables and code blocks with copy buttons
 - Server-side tool loop (the model decides which tools to call)
 - No build step, no frontend bundler — FastAPI + vanilla JS
 - Keys stay server-side; the browser only talks to your own server
@@ -23,8 +24,8 @@ do arithmetic, and read/write files inside a workspace you choose.
 | List / read / write workspace files | `list_files`, `read_file`, `write_file` |
 | Current UTC time | `get_time` |
 
-The UI shows every tool call and its output, streams the final answer, and keeps
-your conversations in the browser (localStorage).
+The UI shows every tool call and its output, streams the answer, keeps your
+conversations in the browser (localStorage), and remembers the selected model.
 
 ## Quick start
 
