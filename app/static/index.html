@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Nova — a Gemini-style AI assistant with web search, code execution and file tools." />
+    <title>Nova — AI assistant</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">◆</span>
+          <div class="brand-text">
+            <strong>Nova</strong>
+            <small>AI assistant</small>
+          </div>
+        </div>
+
+        <button id="new-chat" class="new-chat" type="button">＋ New chat</button>
+
+        <div id="conversations" class="conversations" aria-label="Conversations"></div>
+
+        <div class="sidebar-foot">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">Connecting…</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="chat-title">
+            <h1 id="chat-title">New chat</h1>
+            <span id="chat-sub"></span>
+          </div>
+          <label class="model-picker">
+            <span>Model</span>
+            <select id="model-select"></select>
+          </label>
+        </header>
+
+        <section id="messages" class="messages" aria-live="polite"></section>
+
+        <div class="composer-area">
+          <div id="tool-status" class="tool-status" hidden></div>
+          <form id="composer" class="composer">
+            <textarea
+              id="input"
+              rows="1"
+              maxlength="8000"
+              placeholder="Message Nova…"
+              aria-label="Message"
+            ></textarea>
+            <button id="send" type="submit" aria-label="Send">Send</button>
+          </form>
+          <div class="composer-hint">
+            <span>Enter to send · Shift+Enter for a new line</span>
+            <span id="char-count">0/8000</span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
