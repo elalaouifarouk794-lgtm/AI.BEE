@@ -32,8 +32,8 @@ Requirements: Python 3.10+ and a Groq API key (free tier is fine):
 <https://console.groq.com/keys>
 
 ```bash
-git clone https://github.com/elalaouifarouk794-lgtm/Gemini-Clone.git
-cd Gemini-Clone
+git clone https://github.com/elalaouifarouk794-lgtm/AI.BEE.git
+cd AI.BEE
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
